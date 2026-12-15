@@ -60,9 +60,9 @@ final class Helper: NSObject, HelperProtocol {
 
             // chargingControl = true if we can stop/control charging via ANY mechanism:
             // - Legacy macOS 26: inhibitChargeControl (CH0C/CHTE)
-            // - macOS 27 (CHLT present): PowerUISmartChargeClient
+            // - macOS 27: PowerUISmartChargeClient. The CHLT key alone is not enough; without a
+            //   working PowerUI client nothing can enforce a limit, so it is reported as unsupported.
             let chargingControl = battery.capabilities.inhibitChargeControl
-                || battery.capabilities.nativeChargeLimitControl
                 || powerUIAvailable
 
             let adapterControl = battery.capabilities.forceDischargeControl

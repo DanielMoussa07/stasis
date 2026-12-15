@@ -35,8 +35,8 @@ final class ChargingHelper: NSObject, ChargingHelperProtocol, @unchecked Sendabl
 
     func getCapabilities(reply: @escaping @Sendable (Bool, Bool, Bool, Bool, Bool) -> Void) {
         let powerUIAvailable = (try? PowerUIChargeBackend()) != nil
-        // chargingControl is true if we can stop charging — either via legacy inhibit OR native CHLT (macOS 27+)
-        let chargingControl = battery.capabilities.inhibitChargeControl || battery.capabilities.nativeChargeLimitControl || powerUIAvailable
+        // chargingControl is true if we can stop charging — via legacy inhibit or a working PowerUI client (macOS 27+)
+        let chargingControl = battery.capabilities.inhibitChargeControl || powerUIAvailable
         let adapterControl = battery.capabilities.forceDischargeControl
         let hasMagSafe = adapter.capabilities.magSafeControl
         let magsafeLEDControl = adapter.capabilities.magSafeControl
@@ -48,7 +48,11 @@ final class ChargingHelper: NSObject, ChargingHelperProtocol, @unchecked Sendabl
             ChargingSettings.setSettings(settings: settings)
             ChargingPowerState.syncSleepState()
             ChargingPowerEvents.settingsChanged()
-            reply(true, nil)
+            if ChargingSettings.manageCharging, let reason = ChargingPowerState.controlUnavailableReason {
+                reply(false, reason)
+            } else {
+                reply(true, nil)
+            }
         }
     }
 
@@ -128,6 +132,11 @@ final class ChargingHelper: NSObject, ChargingHelperProtocol, @unchecked Sendabl
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
         process.arguments = ["-a", "lowpowermode", enabled ? "1" : "0"]
+        // Runs as root: nothing from this daemon's environment or file descriptors should reach it.
+        process.environment = [:]
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
         do {
             try process.run()
             process.waitUntilExit()

@@ -13,6 +13,8 @@ class ChargeManager {
     private let batteryService: BatteryService
 
     private var settingsObservation: Task<Void, Never>?
+    /// Only the newest sync may keep retrying, otherwise a stale retry could overwrite newer values.
+    private var settingsSyncTask: Task<Void, Never>?
 
     private(set) var chargeLimitOverrideActive = false
     private(set) var forceDischargeActive = false
@@ -20,7 +22,13 @@ class ChargeManager {
     private(set) var chargingPausedActive = false
     private(set) var topUpOnNextPlugInRequested = false
     private(set) var daemonSyncError = false
-    private(set) var daemonError: String?
+    private var commandError: String?
+    private var settingsRejection: String?
+
+    /// A rejected settings sync is tracked apart from command failures so neither clears the other.
+    var daemonError: String? {
+        commandError ?? settingsRejection
+    }
     private var hasShownDaemonErrorAlert = false
 
     private let logger = Logger(
@@ -66,9 +74,19 @@ class ChargeManager {
             return
         }
 
+        // Native macOS only holds fixed steps; store the step that will really be enforced so the
+        // UI, HUD and helper all agree on one number.
+        let enforcedLimit = ChargeLimitPolicy.normalized(
+            Defaults[.chargeLimit],
+            nativeMode: batteryService.deviceCapabilities.nativeMode
+        )
+        if enforcedLimit != Defaults[.chargeLimit] {
+            Defaults[.chargeLimit] = enforcedLimit
+        }
+
         let settings: [String: NSObject & Sendable] = [
             "manageCharging": Defaults[.manageCharging] as NSNumber,
-            "chargeLimit": Defaults[.chargeLimit] as NSNumber,
+            "chargeLimit": enforcedLimit as NSNumber,
             "sailingMode": Defaults[.sailingMode] as NSNumber,
             "sailingModeLimit": Defaults[.sailingModeLimit] as NSNumber,
             "automaticDischarge": Defaults[.automaticDischarge] as NSNumber,
@@ -83,16 +101,25 @@ class ChargeManager {
             "heatProtectionMagSafeLEDState": Defaults[.heatProtectionMagSafeLEDState].rawValue as NSNumber,
         ]
 
-        Task {
+        settingsSyncTask?.cancel()
+        settingsSyncTask = Task {
             let maxRetries = 20
             for attempt in 1 ... maxRetries {
+                guard !Task.isCancelled else { return }
                 do {
                     try await batteryService.setSettings(settings: settings)
                     logger.info("Successfully synced settings to daemon on attempt \(attempt)")
                     daemonSyncError = false
+                    settingsRejection = nil
                     hasShownDaemonErrorAlert = false
                     // Once settings are synced, trigger a single poll to update UI immediately
                     batteryService.scheduleSinglePoll(delay: .milliseconds(500))
+                    break
+                } catch let XPCError.rejected(message) {
+                    // The helper is reachable but cannot honor the settings (e.g. no way to limit charging on this Mac).
+                    logger.error("Helper rejected settings: \(message)")
+                    daemonSyncError = false
+                    settingsRejection = message
                     break
                 } catch {
                     logger.error("Failed to sync settings to daemon (attempt \(attempt)): \(error.localizedDescription)")
@@ -161,10 +188,10 @@ class ChargeManager {
                     syncSettingsToDaemon()
                 }
                 batteryService.scheduleSinglePoll()
-                self.daemonError = nil
+                self.commandError = nil
             } catch {
                 logger.error("Failed to toggle charge limit override: \(error.localizedDescription)")
-                self.daemonError = error.localizedDescription
+                self.commandError = error.localizedDescription
                 chargeLimitOverrideActive.toggle() // revert on failure
             }
         }
@@ -189,10 +216,10 @@ class ChargeManager {
                     syncSettingsToDaemon()
                 }
                 batteryService.scheduleSinglePoll()
-                self.daemonError = nil
+                self.commandError = nil
             } catch {
                 logger.error("Failed to toggle force discharge: \(error.localizedDescription)")
-                self.daemonError = error.localizedDescription
+                self.commandError = error.localizedDescription
                 forceDischargeActive.toggle() // revert on failure
             }
         }
@@ -217,10 +244,10 @@ class ChargeManager {
                     syncSettingsToDaemon()
                 }
                 batteryService.scheduleSinglePoll()
-                self.daemonError = nil
+                self.commandError = nil
             } catch {
                 logger.error("Failed to toggle charge to limit: \(error.localizedDescription)")
-                self.daemonError = error.localizedDescription
+                self.commandError = error.localizedDescription
                 chargeToLimitActive.toggle() // revert on failure
             }
         }
@@ -245,10 +272,10 @@ class ChargeManager {
                     syncSettingsToDaemon()
                 }
                 batteryService.scheduleSinglePoll()
-                self.daemonError = nil
+                self.commandError = nil
             } catch {
                 logger.error("Failed to toggle pause charging: \(error.localizedDescription)")
-                self.daemonError = error.localizedDescription
+                self.commandError = error.localizedDescription
                 chargingPausedActive.toggle() // revert on failure
             }
         }
@@ -275,10 +302,10 @@ class ChargeManager {
             chargeLimitOverrideActive = true
             do {
                 try await batteryService.chargeToFull()
-                daemonError = nil
+                commandError = nil
             } catch {
                 logger.error("Failed to start Top Up on plug-in: \(error.localizedDescription)")
-                daemonError = error.localizedDescription
+                commandError = error.localizedDescription
                 chargeLimitOverrideActive = false
             }
             batteryService.scheduleSinglePoll()
@@ -286,6 +313,8 @@ class ChargeManager {
     }
 
     func stop() {
+        settingsSyncTask?.cancel()
+        settingsSyncTask = nil
         settingsObservation?.cancel()
         settingsObservation = nil
     }

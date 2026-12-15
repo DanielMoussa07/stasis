@@ -57,6 +57,16 @@ struct GetBatteryStatusIntent: AppIntent {
     }
 }
 
+/// Appends a note when a setting only has an effect while Charge Management is on, instead of
+/// silently turning Charge Management on behind the user's back.
+@MainActor
+enum ChargeManagementNotice {
+    static func appended(to message: String) -> String {
+        guard !Defaults[.manageCharging] else { return message }
+        return message + " " + String(localized: "Charge Management is off, so this takes effect once you turn it on.")
+    }
+}
+
 enum CustomIntentError: Swift.Error, CustomLocalizedStringResourceConvertible {
     case stasisNotReady
     case invalidLimit(Int)

@@ -27,6 +27,9 @@ public protocol NativeChargeBackend: AnyObject {
     var limits: [Int] { get }
     func readLimit() throws -> Int
     func writeLimit(_ value: Int) throws
+    func isLimitEnabled() throws -> Bool
+    /// Turns the Maximum Charge Limit off again after Stasis enabled it on a Mac where the user had it off.
+    func disableLimit() throws
     /// Lifts the Maximum Charge Limit until `rearmLimit()` (or the OS) re-arms it. Keeps the
     /// user's stored limit, unlike `writeLimit(100)`.
     func temporarilyDisableLimit() throws
@@ -42,6 +45,7 @@ public final class NativeChargeSession {
     private let backend: NativeChargeBackend
     private let defaults: UserDefaults
     private let recoveryKey = "nativeChargeOriginalLimit"
+    private let enabledRecoveryKey = "nativeChargeOriginalEnabled"
     private let logger = Logger(subsystem: "com.dinanathdash.stasis", category: "NativeChargeSession")
 
     public init(backend: NativeChargeBackend, defaults: UserDefaults = .standard) {
@@ -61,46 +65,50 @@ public final class NativeChargeSession {
         backend.limits.filter { $0 >= value }.min()
     }
 
-    /// Writes `value` and verifies the readback, retrying the whole write+readback round trip
-    /// a few times before giving up. Right after the PowerUI client first connects (e.g. the
-    /// daemon just launched), its very first WRITE can fail outright — not just a stale
-    /// readback — because the private client needs a brief moment after construction before
-    /// it's ready to accept writes, even though reads during init already succeeded fine.
-    private func writeAndVerify(_ value: Int, attempts: Int = 4) throws -> Int {
-        var lastError: Error?
-        for attempt in 1 ... attempts {
-            do {
-                try backend.writeLimit(value)
-                let readback = try backend.readLimit()
-                guard readback == value else {
-                    throw NativeChargeError.failed(
-                        "macOS did not retain the requested limit (read back \(readback)%, expected \(value)%)."
-                    )
-                }
-                return readback
-            } catch {
-                lastError = error
-                if attempt < attempts {
-                    logger.warning("PowerUI write attempt \(attempt) failed, retrying: \(error.localizedDescription)")
-                    Thread.sleep(forTimeInterval: 0.15)
-                }
-            }
+    /// A single write+readback round trip. Right after the PowerUI client connects its first write
+    /// can fail while reads already succeed; retrying is the caller's job (see
+    /// `ChargingPowerState.scheduleNativeRetry`) so no thread is blocked here.
+    private func writeAndVerify(_ value: Int) throws {
+        try backend.writeLimit(value)
+        let readback = try backend.readLimit()
+        guard readback == value else {
+            throw NativeChargeError.failed(
+                "macOS did not retain the requested limit (read back \(readback)%, expected \(value)%)."
+            )
         }
-        throw lastError ?? NativeChargeError.failed("Unknown failure applying limit \(value)%.")
+    }
+
+    /// Records the limit and whether Maximum Charge Limit was on before Stasis first touched it,
+    /// so `restore()` can put both back.
+    private func journalOriginalState() throws {
+        guard defaults.object(forKey: recoveryKey) == nil else { return }
+        let wasEnabled = try backend.isLimitEnabled()
+        let current = try backend.readLimit()
+        defaults.set(current, forKey: recoveryKey)
+        defaults.set(wasEnabled, forKey: enabledRecoveryKey)
+        defaults.synchronize()
+        logger.info("Journaled original native charge limit: \(current)% (enabled: \(wasEnabled))")
     }
 
     public func apply(_ limit: Int) throws {
-
         guard backend.limits.contains(limit) else { throw NativeChargeError.unsupportedLimit }
-        let current = try backend.readLimit()
-        if defaults.object(forKey: recoveryKey) == nil {
-            defaults.set(current, forKey: recoveryKey)
-            defaults.synchronize()
-            logger.info("Journaled original native charge limit: \(current)%")
+        try journalOriginalState()
+        // macOS rejects writing 100% as a limit (PowerUISmartChargingErrorDomain 4), which left the old,
+        // lower limit armed and the firmware draining a full battery. "No limit" is switching it off.
+        if limit == 100 {
+            guard try backend.readLimit() != 100 else { return }
+            logger.info("Turning native charge limit off (100%)")
+            try backend.disableLimit()
+            return
         }
+        if !isTopUpActive, try !backend.isLimitEnabled() {
+            try backend.rearmLimit()
+            logger.info("Maximum Charge Limit was off in System Settings; enabled it for Stasis")
+        }
+        let current = try backend.readLimit()
         guard current != limit else { return }
         logger.info("Setting native charge limit: \(current)% → \(limit)%")
-        _ = try writeAndVerify(limit)
+        try writeAndVerify(limit)
     }
 
     // MARK: Top Up
@@ -116,15 +124,15 @@ public final class NativeChargeSession {
     /// Idempotent. Expires on its own after `topUpMaxDuration` via `endTopUpIfExpired()`.
     public func beginTopUp() throws {
         guard topUpStartedAt == nil else { return }
+        try journalOriginalState()
         try backend.temporarilyDisableLimit()
         topUpStartedAt = Date()
         logger.info("Top Up started: native charge limit temporarily lifted")
     }
 
-    /// Re-arms the stored limit. Pass `force` after a crash/restart, when the in-memory flag is
-    /// gone but the OS may still hold the temporary override.
-    public func endTopUp(force: Bool = false) throws {
-        guard topUpStartedAt != nil || force else { return }
+    /// Re-arms the stored limit. After a crash the in-memory flag is gone; `restore()` covers that case.
+    public func endTopUp() throws {
+        guard topUpStartedAt != nil else { return }
         try backend.rearmLimit()
         topUpStartedAt = nil
         logger.info("Top Up ended: native charge limit re-armed")
@@ -136,12 +144,26 @@ public final class NativeChargeSession {
         try endTopUp()
     }
 
+    /// Single attempt; on failure the journal stays so the next helper launch retries.
     public func restore() throws {
         guard defaults.object(forKey: recoveryKey) != nil else { return }
         let original = defaults.integer(forKey: recoveryKey)
-        logger.info("Restoring native charge limit to \(original)%")
-        _ = try writeAndVerify(original)
+        let wasEnabled = defaults.object(forKey: enabledRecoveryKey) as? Bool ?? true
+        logger.info("Restoring native charge limit to \(original)% (enabled: \(wasEnabled))")
+        try writeAndVerify(original)
+        if wasEnabled {
+            // Also ends a temporary Top Up lift left behind by a crash, which the journal outlives.
+            try backend.rearmLimit()
+        } else {
+            do {
+                try backend.disableLimit()
+            } catch NativeChargeError.unavailable {
+                logger.warning("This macOS build cannot turn Maximum Charge Limit back off; leaving it on at \(original)%")
+            }
+        }
+        topUpStartedAt = nil
         defaults.removeObject(forKey: recoveryKey)
+        defaults.removeObject(forKey: enabledRecoveryKey)
         defaults.synchronize()
         logger.info("Native charge limit restored and journal cleared.")
     }
@@ -188,25 +210,11 @@ public final class PowerUIChargeBackend: NativeChargeBackend {
         }
 
         var error: NSError?
+        // Probe only; enabling the limit is deferred to NativeChargeSession so the original state is journaled first.
         let enabledSel = NSSelectorFromString("isMCLCurrentlyEnabled:")
-        typealias Enabled = @convention(c) (AnyObject, Selector, ErrorPointer) -> UInt
-        let isEnabled = unsafeBitCast(client.method(for: enabledSel), to: Enabled.self)(client, enabledSel, &error)
+        typealias Enabled = @convention(c) (AnyObject, Selector, ErrorPointer) -> Bool
+        _ = unsafeBitCast(client.method(for: enabledSel), to: Enabled.self)(client, enabledSel, &error)
         guard error == nil else { throw NativeChargeError.unavailable }
-        
-        if isEnabled == 0 {
-            let enableSel = NSSelectorFromString("enableMCL:")
-            typealias Enable = @convention(c) (AnyObject, Selector, ErrorPointer) -> Bool
-            if client.responds(to: enableSel) {
-                let success = unsafeBitCast(client.method(for: enableSel), to: Enable.self)(client, enableSel, &error)
-                if !success || error != nil {
-                    Logger(subsystem: "com.dinanathdash.stasis", category: "PowerUIChargeBackend")
-                        .error("Failed to enable MCL. OS native limit might not be respected.")
-                } else {
-                    Logger(subsystem: "com.dinanathdash.stasis", category: "PowerUIChargeBackend")
-                        .info("MCL was disabled in system settings; successfully enabled it.")
-                }
-            }
-        }
 
         let availSel = NSSelectorFromString("availableChargeLimitsWithError:")
         typealias Available = @convention(c) (AnyObject, Selector, ErrorPointer) -> Unmanaged<AnyObject>?
@@ -231,6 +239,21 @@ public final class PowerUIChargeBackend: NativeChargeBackend {
         let value = result == 0 ? 100 : Int(result)
         guard limits.contains(value) else { throw NativeChargeError.unsupportedLimit }
         return value
+    }
+
+    public func isLimitEnabled() throws -> Bool {
+        let sel = NSSelectorFromString("isMCLCurrentlyEnabled:")
+        typealias Enabled = @convention(c) (AnyObject, Selector, ErrorPointer) -> Bool
+        var error: NSError?
+        let enabled = unsafeBitCast(client.method(for: sel), to: Enabled.self)(client, sel, &error)
+        if let error { throw error }
+        return enabled
+    }
+
+    /// `disableMCL:` is the counterpart of `enableMCL:`. Writing 100% instead would overwrite the
+    /// limit the user had stored, so a build without the selector reports `.unavailable`.
+    public func disableLimit() throws {
+        try callBoolWithError("disableMCL:", failure: "macOS rejected turning the charge limit off.")
     }
 
     public func temporarilyDisableLimit() throws {

@@ -28,7 +28,7 @@ struct ToggleForceDischargeIntent: AppIntent {
             chargeManager.toggleForceDischarge()
         }
 
-        let message = targetState ? "Force Discharge started. Draining to limit." : "Force Discharge stopped."
-        return .result(value: message, dialog: "\(message)")
+        let message = targetState ? String(localized: "Force Discharge started. Draining to limit.") : String(localized: "Force Discharge stopped.")
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

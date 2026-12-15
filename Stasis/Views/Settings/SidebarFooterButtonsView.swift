@@ -3,13 +3,15 @@ import ServiceManagement
 import SwiftUI
 
 enum AppResetHelper {
+    /// Returns the helper uninstall error and leaves everything untouched in that case: wiping
+    /// preferences while the helper may still be holding a charge limit would strand the Mac in that state.
     @MainActor
-    static func resetAllPreferences() async {
+    static func resetAllPreferences() async -> Error? {
         // Uninstall the helper daemon (this handles SMC reset internally)
         do {
             try await ChargingHelperManager.shared.uninstall()
         } catch {
-            print("Failed to uninstall charging helper: \(error)")
+            return error
         }
 
         // Disable launch at login and actively unregister to clear OS cache
@@ -25,8 +27,11 @@ enum AppResetHelper {
         let tccProcess = Process()
         tccProcess.launchPath = "/usr/bin/tccutil"
         tccProcess.arguments = ["reset", "All", bundleID]
-        try? tccProcess.run()
-        tccProcess.waitUntilExit()
+        // waitUntilExit on a process that never launched raises, so only wait after a successful run.
+        if (try? tccProcess.run()) != nil {
+            tccProcess.waitUntilExit()
+        }
+        return nil
     }
 }
 
@@ -112,7 +117,13 @@ struct SidebarBottomButtonsView: View {
         let response = alert.runModal()
         if response == .alertFirstButtonReturn {
             Task { @MainActor in
-                await AppResetHelper.resetAllPreferences()
+                if let error = await AppResetHelper.resetAllPreferences() {
+                    NSAlert.show(
+                        title: String(localized: "Failed to uninstall charging helper"),
+                        message: error.localizedDescription
+                    )
+                    return
+                }
                 NSAlert.show(
                     title: String(localized: "Preferences Reset"),
                     message: String(localized: "All preferences have been successfully restored to their defaults. The app will now restart.")

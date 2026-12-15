@@ -18,21 +18,16 @@ struct ToggleHeatProtectionIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         guard let appDelegate = AppDelegate.shared,
-              let (batteryService, chargeManager, _, _) = await appDelegate.ensureServicesReady()
+              let (_, chargeManager, _, _) = await appDelegate.ensureServicesReady()
         else {
             throw CustomIntentError.stasisNotReady
         }
 
-        if batteryService.deviceCapabilities.nativeMode {
-            throw CustomIntentError.unsupportedOnOS("Heat Protection")
-        }
-
         let targetState = enable ?? !Defaults[.enableHeatProtectionMode]
         Defaults[.enableHeatProtectionMode] = targetState
-        Defaults[.manageCharging] = true
         chargeManager.forceSyncSettings()
 
-        let message = targetState ? "Heat Protection Mode enabled." : "Heat Protection Mode disabled."
-        return .result(value: message, dialog: "\(message)")
+        let message = targetState ? String(localized: "Heat Protection Mode enabled.") : String(localized: "Heat Protection Mode disabled.")
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

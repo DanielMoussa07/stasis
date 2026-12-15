@@ -15,7 +15,7 @@ struct CancelCalibrationIntent: AppIntent {
         }
 
         calibrationManager.cancelCalibration()
-        let message = "Battery calibration cycle cancelled."
-        return .result(value: message, dialog: "\(message)")
+        let message = String(localized: "Battery calibration cycle cancelled.")
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

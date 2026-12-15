@@ -1,5 +1,6 @@
 import AppKit
 import Defaults
+import smc_power
 import SwiftUI
 
 @MainActor
@@ -230,7 +231,7 @@ struct BatteryMainInfoView: View {
             label: String(localized: "Battery"),
             value: viewModel.batteryPercentageText,
             percentage: viewModel.displayPercentage,
-            chargeLimit: manageCharging ? (viewModel.chargeLimitOverrideActive ? 100 : chargeLimit) : nil,
+            chargeLimit: manageCharging ? (viewModel.chargeLimitOverrideActive ? 100 : ChargeLimitPolicy.normalized(chargeLimit, nativeMode: viewModel.nativeMode)) : nil,
             barColor: barColor
         )
     }

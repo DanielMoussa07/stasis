@@ -21,8 +21,10 @@ class IOKitService {
         category: "IOKitService"
     )
 
+    private static let calibratedHealthRefreshInterval: TimeInterval = 24 * 3600
+    private static let calibratedHealthRetryInterval: TimeInterval = 15 * 60
+    private var lastCalibratedAttempt = Date.distantPast
     private var calibratedHealthCache: Int?
-    private var lastCalibratedFetch: Date = .distantPast
 
     func metricsStream() -> AsyncStream<(BatteryMetrics, AdapterMetrics)> {
         AsyncStream { continuation in
@@ -233,10 +235,14 @@ class IOKitService {
     }
 
     private func fetchCalibratedHealthIfNeeded() {
-        // Run only once per hour or on first start
-        let oneHourAgo = Date().addingTimeInterval(-3600)
-        guard calibratedHealthCache == nil || lastCalibratedFetch < oneHourAgo
-        else { return }
+        // system_profiler is slow and spawns a process; battery capacity drifts over weeks, so a
+        // daily refresh (plus the first start) is plenty.
+        let now = Date()
+        let minimumInterval = calibratedHealthCache == nil
+            ? Self.calibratedHealthRetryInterval
+            : Self.calibratedHealthRefreshInterval
+        guard now.timeIntervalSince(lastCalibratedAttempt) >= minimumInterval else { return }
+        lastCalibratedAttempt = now
 
         Task.detached { [weak self] in
             guard let self = self else { return }
@@ -281,7 +287,6 @@ class IOKitService {
                 // Update cache on the main actor (UI‑safe)
                 Task { @MainActor in
                     self.calibratedHealthCache = percent
-                    self.lastCalibratedFetch = Date()
                 }
             }
         }

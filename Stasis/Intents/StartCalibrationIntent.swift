@@ -20,7 +20,7 @@ struct StartCalibrationIntent: AppIntent {
         }
 
         calibrationManager.startCalibration()
-        let message = "Battery calibration cycle started."
-        return .result(value: message, dialog: "\(message)")
+        let message = String(localized: "Battery calibration cycle started.")
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

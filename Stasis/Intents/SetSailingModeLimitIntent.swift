@@ -23,21 +23,20 @@ struct SetSailingModeLimitIntent: AppIntent {
             throw CustomIntentError.stasisNotReady
         }
 
-        var clampedDrop = min(max(dropPercentage, 1), 20)
-        if batteryService.deviceCapabilities.nativeMode {
-            let chargeLimit = Defaults[.chargeLimit]
-            if chargeLimit <= 80 {
-                throw CustomIntentError.unsupportedOnOS("Sailing Mode with a Charge Limit of \(chargeLimit.formattedPercentage)")
-            }
-            let maxDrop = chargeLimit - 80
-            clampedDrop = min(max(dropPercentage, 5), maxDrop)
+        let nativeMode = batteryService.deviceCapabilities.nativeMode
+        let chargeLimit = ChargeLimitPolicy.normalized(Defaults[.chargeLimit], nativeMode: nativeMode)
+        guard let clampedDrop = ChargeLimitPolicy.normalizedSailingDrop(
+            dropPercentage, chargeLimit: chargeLimit, nativeMode: nativeMode
+        ) else {
+            throw CustomIntentError.unsupportedOnOS("Sailing Mode with a Charge Limit of \(chargeLimit.formattedPercentage)")
         }
 
         Defaults[.sailingModeLimit] = clampedDrop
-        Defaults[.manageCharging] = true
         chargeManager.forceSyncSettings()
 
-        let message = "Sailing Mode drop range set to \(clampedDrop.formattedPercentage)."
-        return .result(value: message, dialog: "\(message)")
+        let message = ChargeManagementNotice.appended(
+            to: String(localized: "Sailing Mode drop range set to \(clampedDrop.formattedPercentage).")
+        )
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

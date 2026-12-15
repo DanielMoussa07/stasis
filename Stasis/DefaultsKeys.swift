@@ -209,7 +209,7 @@ extension Defaults.Keys {
     // General
     static let launchAtLogin = Key<Bool>("launchAtLogin", default: false)
     static let storedAppVersion = Key<String>("storedAppVersion", default: "")
-    static let firstRun = Key<Bool>("firstRun", default: false)
+    static let skipURLCommandConfirmation = Key<Bool>("skipURLCommandConfirmation", default: false)
     static let appLanguage = Key<AppLanguage>("appLanguage", default: .system)
 
     /// Status Icon

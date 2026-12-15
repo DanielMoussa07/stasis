@@ -6,7 +6,18 @@ All notable changes to Stasis are documented here.
 
 ## Unreleased
 
-- No unreleased changes yet.
+### Fixes
+- **Charge limit is enforced as shown:** on macOS 27 the limit is snapped to the 80/85/90/95/100% step the firmware really holds, everywhere. The MagSafe LED, Notch HUD and time estimate use that value, and Shortcuts, `stasis://` links and the settings sync store the snapped value and say so.
+- **Manual controls on macOS 27:** the "Show manual charging controls" toggle is no longer locked, so Top Up and Force Discharge can be reached. Heat Protection shortcuts work again there.
+- **System charge limit is restored fully:** if Maximum Charge Limit was off in System Settings, Stasis turns it back off when it stops managing charging.
+- **Errors reach the UI:** when no charge limit can be enforced on a Mac, the app now shows why instead of silently doing nothing; resetting preferences stops if the helper cannot be removed.
+- **Shortcuts no longer flip Charge Management on:** only Set Charge Limit does, and says so. Other toggles note when Charge Management is off.
+- **Reconnect backoff:** the battery-reader connection now backs off properly and reconnects after an invalidation.
+- **Session energy** ignores gaps while the Mac slept; the battery-health lookup runs daily instead of hourly.
+
+### Security
+- Commands from `stasis://` links that change charging behavior now ask for confirmation first (with a "don't ask again" option).
+- The root `pmset` call runs with an empty environment and no inherited file descriptors.
 
 ---
 

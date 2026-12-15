@@ -28,11 +28,40 @@ enum ChargingPowerEvents {
     /// Deadband to prevent micro-charging cycles (e.g. bouncing between 85% and 86%) when automatic discharge is enabled.
     private static let microChargeDeadbandPercent: UInt8 = 1
 
+    /// The percent and power-source notifications are the only triggers, and one that is missed or
+    /// coalesced while force discharge is active would leave the battery draining past the limit
+    /// until something else poked the helper. This periodic re-evaluation bounds that delay.
+    private static let watchdogInterval: Duration = .seconds(30)
+    private static var watchdogTask: Task<Void, Never>?
+    private static var lastLoggedSnapshot: String?
+
     private static let logger = Logger(subsystem: "com.dinanathdash.stasis.charging-helper", category: "ChargingPowerEvents")
+
+    private static func startWatchdog() {
+        watchdogTask?.cancel()
+        watchdogTask = Task { @MainActor in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: watchdogInterval)
+                guard !Task.isCancelled else { return }
+                _ = evaluateState()
+            }
+        }
+    }
+
+    private static func logStateIfChanged(percent: UInt8) {
+        let snapshot = "mode=\(chargingMode) percent=\(percent) limit=\(ChargingPowerState.effectiveChargeLimit) "
+            + "chargingDisabled=\(ChargingPowerState.isChargingDisabled()) "
+            + "powerDisabled=\(ChargingPowerState.isPowerAdapterDisabled()) "
+            + "heat=\(ChargingPowerState.heatProtectionActive) native=\(ChargingPowerState.nativeMode)"
+        guard snapshot != lastLoggedSnapshot else { return }
+        lastLoggedSnapshot = snapshot
+        logger.info("State: \(snapshot, privacy: .public)")
+    }
 
     static func start() {
         guard !isRunning else { return }
         isRunning = true
+        startWatchdog()
 
         notify_register_dispatch(
             kIOPSNotifyPowerSource,
@@ -82,6 +111,8 @@ enum ChargingPowerEvents {
     static func stop() {
         guard isRunning else { return }
         isRunning = false
+        watchdogTask?.cancel()
+        watchdogTask = nil
         notify_cancel(powerToken)
         notify_cancel(percentToken)
         PowerEvents.deregister()
@@ -137,10 +168,12 @@ enum ChargingPowerEvents {
 
     @discardableResult
     static func evaluateState(force: Bool = false) -> (Bool, String?) {
+        ChargingPowerState.retryNativeSetupIfNeeded()
         let (percent, _) = IOKitHelper.getPercentRemaining()
 
         defer {
             ChargingPowerState.syncMagSafeState(percent: percent)
+            logStateIfChanged(percent: percent)
         }
 
         // Heat Protection
@@ -189,7 +222,8 @@ enum ChargingPowerEvents {
         }
 
         // Disconnected
-        let limit = ChargingSettings.chargeLimit
+        // Compared against the battery level below, so it must be the ceiling the firmware will really hold.
+        let limit = ChargingPowerState.effectiveChargeLimit
         let isUnlimited = IOKitHelper.isDrawingUnlimitedPower()
 
         if !isUnlimited {
@@ -214,7 +248,7 @@ enum ChargingPowerEvents {
             : 0
 
         if percent >= limit {
-            if chargingMode == .toFull, percent < 100 {
+            if chargingMode == .toFull {
                 _ = ChargingPowerState.enablePowerAdapter(force: force)
                 return ChargingPowerState.enableCharging(force: force)
             } else {
@@ -285,7 +319,11 @@ enum ChargingPowerEvents {
                 }
                 return ChargingPowerState.enableCharging(force: force)
             }
-            chargingMode = .standard
+            // Top Up lasts until unplug: dropping back to the limit here would force-discharge a battery the user just filled on purpose.
+            if ChargingPowerState.isPowerAdapterDisabled() {
+                _ = ChargingPowerState.enablePowerAdapter(force: force)
+            }
+            return ChargingPowerState.enableCharging(force: force)
         }
         if session.isTopUpActive {
             do { try session.endTopUp() } catch {
@@ -334,7 +372,7 @@ enum ChargingPowerEvents {
     
     @discardableResult
     private static func evaluateStateDischargeOnly(percent: UInt8, limit: UInt8, force: Bool) -> (Bool, String?) {
-        if chargingMode == .toFull && percent < 100 {
+        if chargingMode == .toFull {
             _ = ChargingPowerState.enablePowerAdapter(force: force)
             return (true, nil)
         }
@@ -347,8 +385,6 @@ enum ChargingPowerEvents {
                 let triggerLimit = min(100, Int(limit) + dischargeOnlyDeadbandPercent)
                 if Int(percent) > triggerLimit {
                     _ = ChargingPowerState.disablePowerAdapter(force: force)
-                } else if percent < limit {
-                    _ = ChargingPowerState.enablePowerAdapter(force: force)
                 } else {
                     // Inside deadband (e.g. 85-86): maintain current state
                     if force {

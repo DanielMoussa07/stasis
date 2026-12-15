@@ -18,7 +18,7 @@ struct ToggleTopUpIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         guard let appDelegate = AppDelegate.shared,
-              let (batteryService, chargeManager, _, _) = await appDelegate.ensureServicesReady()
+              let (_, chargeManager, _, _) = await appDelegate.ensureServicesReady()
         else {
             throw CustomIntentError.stasisNotReady
         }
@@ -28,7 +28,9 @@ struct ToggleTopUpIntent: AppIntent {
             chargeManager.toggleChargeLimitOverride()
         }
 
-        let message = targetState ? "Top-up to \(100.formattedPercentage) started." : "Top-up to \(100.formattedPercentage) cancelled. Standard limit resumed."
-        return .result(value: message, dialog: "\(message)")
+        let message = targetState
+            ? String(localized: "Top-up to \(100.formattedPercentage) started.")
+            : String(localized: "Top-up to \(100.formattedPercentage) cancelled. Standard limit resumed.")
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

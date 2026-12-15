@@ -76,6 +76,15 @@ class MenuViewModel {
         chargeManager.daemonError
     }
 
+    /// The percentage the charge limit is enforced against (the macOS-reported level), which differs
+    /// from `displayPercentage` when the hardware percentage is shown.
+    private(set) var controlPercentage: Int = 0
+
+    /// The ceiling that will really be held: the configured limit snapped to what the firmware supports.
+    var effectiveChargeLimit: Int {
+        ChargeLimitPolicy.normalized(Defaults[.chargeLimit], nativeMode: nativeMode)
+    }
+
     var nativeMode: Bool {
         batteryService.deviceCapabilities.nativeMode
     }
@@ -98,6 +107,7 @@ class MenuViewModel {
     private var lastAdapterConnected: Bool = false
     private var isChargingHoldUntil: Date = .distantPast
     private var stableIsCharging: Bool = false
+    private static let maxEnergySampleGap: TimeInterval = 60
     private var lastEnergyCalculationTime: Date?
     private var sessionEnergyAccumulatedWh: Double = 0
     private var disconnectTime: Date?
@@ -257,6 +267,7 @@ class MenuViewModel {
                 ? safeMetrics.hardwareBatteryPercentage
                 : safeMetrics.batteryPercentage
         displayPercentage = percentage
+        controlPercentage = safeMetrics.batteryPercentage
         batteryPercentageText = percentage.formattedPercentage
 
         let derivedPowerSource = derivePowerSource(
@@ -270,7 +281,7 @@ class MenuViewModel {
         )
 
         if Defaults[.manageCharging] {
-            let target = chargeManager.chargeLimitOverrideActive ? 100 : Defaults[.chargeLimit]
+            let target = chargeManager.chargeLimitOverrideActive ? 100 : effectiveChargeLimit
             timeRemainingText = targetTimeEstimator.update(
                 safeMetrics, target: target, now: ProcessInfo.processInfo.systemUptime
             ).text
@@ -372,11 +383,13 @@ class MenuViewModel {
             lastEnergyCalculationTime = nil
         } else {
             disconnectTime = nil
+            // Polling runs every few seconds; a longer gap means the Mac slept or the app was
+            // suspended, and the power reading then says nothing about the time in between.
             if let lastTime = lastEnergyCalculationTime {
-                let elapsedHours = now.timeIntervalSince(lastTime) / 3600.0
+                let elapsed = now.timeIntervalSince(lastTime)
                 let power = adapter.adapterPower
-                if power > 0 {
-                    sessionEnergyAccumulatedWh += power * elapsedHours
+                if power > 0, elapsed > 0, elapsed <= Self.maxEnergySampleGap {
+                    sessionEnergyAccumulatedWh += power * elapsed / 3600.0
                 }
             }
             lastEnergyCalculationTime = now
@@ -568,23 +581,6 @@ class MenuViewModel {
     }
 
     private func formatTimeRemaining(
-        minutes: Int,
-        powerSource: PowerSource,
-        isCharging: Bool
-    ) -> String {
-        formatTimeRemaining(
-            reportedMinutes: minutes,
-            currentCapacity: 0,
-            maxCapacity: 0,
-            batteryCurrent: 0,
-            powerSource: powerSource,
-            isCharging: isCharging,
-            adapterConnected: powerSource != .battery,
-            batteryPercentage: displayPercentage
-        )
-    }
-
-    private func formatTimeRemaining(
         reportedMinutes: Int,
         currentCapacity: Int,
         maxCapacity: Int,
@@ -657,7 +653,7 @@ class MenuViewModel {
 
     private var chargingTargetPercentage: Int {
         if Defaults[.manageCharging] && !chargeLimitOverrideActive {
-            return Defaults[.chargeLimit]
+            return effectiveChargeLimit
         }
         return 100
     }

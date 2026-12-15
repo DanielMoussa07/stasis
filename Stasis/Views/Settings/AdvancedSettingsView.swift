@@ -7,6 +7,7 @@ struct AdvancedSettingsView: View {
     @Default(.useHardwarePercentage) var useHardwarePercentage
     @Default(.useRawHardwareHealth) var useRawHardwareHealth
     @Default(.showAdvancedChargingControls) var showAdvancedChargingControls
+    @Default(.skipURLCommandConfirmation) var skipURLCommandConfirmation
 
     var body: some View {
         Form {
@@ -27,12 +28,21 @@ struct AdvancedSettingsView: View {
                 }
             }
 
+            Section("Automation") {
+                Toggle(
+                    "Ask before running stasis:// commands",
+                    isOn: Binding(
+                        get: { !skipURLCommandConfirmation },
+                        set: { skipURLCommandConfirmation = !$0 }
+                    )
+                )
+            }
+
             Section("Menu Controls") {
                 Toggle("Show manual charging controls", isOn: $showAdvancedChargingControls)
-                    .disabled(capabilities.nativeMode)
-                
+
                 if capabilities.nativeMode {
-                    Text("Manual charging controls are not supported on this macOS version.")
+                    Text("Charge to limit, pause charging and calibration are not available on this macOS version.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

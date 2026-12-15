@@ -1497,6 +1497,113 @@
         }
       }
     },
+    "A link or app is asking Stasis to run “%@”. Only continue if you started this.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Link oder eine App fordert Stasis auf, „%@“ auszuführen. Fahre nur fort, wenn du das selbst ausgelöst hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un enlace o una app pide a Stasis que ejecute «%@». Continúa solo si lo has iniciado tú."
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un enlace o una app pide a Stasis que ejecute «%@». Continúa solo si lo has iniciado tú."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un lien ou une app demande à Stasis d’exécuter « %@ ». Ne continuez que si vous en êtes à l’origine."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un link o un’app chiede a Stasis di eseguire “%@”. Continua solo se l’hai avviato tu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクまたはAppがStasisに「%@」の実行を求めています。ご自身で開始した場合のみ続行してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "링크 또는 앱이 Stasis에 “%@” 실행을 요청하고 있습니다. 직접 시작한 경우에만 계속하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een link of app vraagt Stasis om “%@” uit te voeren. Ga alleen door als je dit zelf hebt gestart."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um link ou app está pedindo ao Stasis para executar “%@”. Continue apenas se você iniciou isso."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um link ou app está pedindo ao Stasis para executar “%@”. Continue apenas se você iniciou isso."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ссылка или приложение просит Stasis выполнить «%@». Продолжайте, только если вы сами это запустили."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odkaz alebo aplikácia žiada Stasis o spustenie „%@“. Pokračujte, iba ak ste to spustili vy."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povezava ali aplikacija prosi Stasis za zagon »%@«. Nadaljujte le, če ste to sprožili vi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir bağlantı veya uygulama Stasis’ten “%@” komutunu çalıştırmasını istiyor. Yalnızca bunu siz başlattıysanız devam edin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một liên kết hoặc ứng dụng đang yêu cầu Stasis chạy “%@”. Chỉ tiếp tục nếu bạn là người bắt đầu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "某个链接或 App 正请求 Stasis 运行“%@”。仅当这是您自己发起的操作时才继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "某個連結或 App 正要求 Stasis 執行「%@」。僅在這是您自己發起的操作時才繼續。"
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "de": {
@@ -3411,6 +3518,113 @@
         }
       }
     },
+    "Ask before running stasis:// commands": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor stasis://-Befehlen nachfragen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntar antes de ejecutar comandos stasis://"
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntar antes de ejecutar comandos stasis://"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander avant d’exécuter les commandes stasis://"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi prima di eseguire i comandi stasis://"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stasis:// コマンドの実行前に確認する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stasis:// 명령 실행 전에 확인"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vragen voor het uitvoeren van stasis://-opdrachten"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar antes de executar comandos stasis://"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar antes de executar comandos stasis://"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивать перед выполнением команд stasis://"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pýtať sa pred spustením príkazov stasis://"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vprašaj pred zagonom ukazov stasis://"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stasis:// komutlarını çalıştırmadan önce sor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hỏi trước khi chạy các lệnh stasis://"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 stasis:// 命令前询问"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行 stasis:// 指令前詢問"
+          }
+        }
+      }
+    },
     "Auto-download": {
       "localizations": {
         "de": {
@@ -3831,6 +4045,113 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retomar o carregamento automaticamente quando a bateria descer abaixo do limiar em relação ao seu limite de carga."
+          }
+        }
+      }
+    },
+    "Automation": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisierung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatización"
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatización"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オートメーション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동화"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisering"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automação"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automação"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматизация"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatizácia"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avtomatizacija"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomasyon"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động hóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动化"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動化"
           }
         }
       }
@@ -4892,6 +5213,113 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calibração da bateria programada"
+          }
+        }
+      }
+    },
+    "Battery Calibration is not supported on this macOS version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Akku-Kalibrierung wird auf dieser macOS-Version nicht unterstützt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La calibración de la batería no es compatible con esta versión de macOS."
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La calibración de la batería no es compatible con esta versión de macOS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’étalonnage de la batterie n’est pas pris en charge sur cette version de macOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La calibrazione della batteria non è supportata su questa versione di macOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmacOSバージョンではバッテリーの校正はサポートされていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 macOS 버전에서는 배터리 보정이 지원되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accukalibratie wordt op deze macOS-versie niet ondersteund."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calibração da bateria não é compatível com esta versão do macOS."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calibração da bateria não é compatível com esta versão do macOS."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калибровка батареи не поддерживается в этой версии macOS."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalibrácia batérie nie je v tejto verzii macOS podporovaná."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umerjanje baterije v tej različici macOS ni podprto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pil kalibrasyonu bu macOS sürümünde desteklenmiyor."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản macOS này không hỗ trợ hiệu chỉnh pin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 macOS 版本不支持电池校准。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 macOS 版本不支援電池校準。"
           }
         }
       }
@@ -8939,6 +9367,113 @@
         }
       }
     },
+    "Charge Management is off, so this takes effect once you turn it on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Ladeverwaltung ist aus; die Einstellung wirkt, sobald du sie einschaltest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La gestión de carga está desactivada; esto surtirá efecto cuando la actives."
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La gestión de carga está desactivada; esto surtirá efecto cuando la actives."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La gestion de la charge est désactivée ; ce réglage prendra effet dès que vous l’activerez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La gestione della carica è disattivata; avrà effetto quando la attivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電管理がオフのため、オンにすると反映されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "충전 관리가 꺼져 있어 켜면 적용됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laadbeheer staat uit; dit werkt zodra je het inschakelt."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O gerenciamento de carga está desativado; isso terá efeito quando você o ativar."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O gerenciamento de carga está desativado; isso terá efeito quando você o ativar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Управление зарядкой выключено; настройка вступит в силу после его включения."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správa nabíjania je vypnutá; nastavenie sa prejaví po jej zapnutí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upravljanje polnjenja je izklopljeno; nastavitev bo veljala, ko ga vklopite."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şarj yönetimi kapalı; açtığınızda etkili olacak."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quản lý sạc đang tắt; thiết lập sẽ có hiệu lực khi bạn bật lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电管理已关闭，开启后此设置才会生效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電管理已關閉，開啟後此設定才會生效。"
+          }
+        }
+      }
+    },
     "Charge limit": {
       "localizations": {
         "de": {
@@ -9473,6 +10008,113 @@
         }
       }
     },
+    "Charge limit set to %@ because macOS only supports 80, 85, 90, 95 and 100 percent. Managed Charging enabled.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladelimit auf %@ gesetzt, da macOS nur 80, 85, 90, 95 und 100 Prozent unterstützt. Gesteuertes Laden aktiviert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite de carga establecido en %@ porque macOS solo admite 80, 85, 90, 95 y 100 por ciento. Carga gestionada activada."
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite de carga establecido en %@ porque macOS solo admite 80, 85, 90, 95 y 100 por ciento. Carga gestionada activada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de charge définie à %@ car macOS ne gère que 80, 85, 90, 95 et 100 pour cent. Charge gérée activée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite di carica impostato a %@ perché macOS supporta solo 80, 85, 90, 95 e 100 percento. Ricarica gestita attivata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSは80、85、90、95、100パーセントのみに対応しているため、充電上限を%@に設定しました。充電管理を有効にしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS는 80, 85, 90, 95, 100퍼센트만 지원하므로 충전 한도를 %@(으)로 설정했습니다. 충전 관리가 켜졌습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laadlimiet ingesteld op %@ omdat macOS alleen 80, 85, 90, 95 en 100 procent ondersteunt. Beheerd laden ingeschakeld."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de carga definido como %@ porque o macOS só aceita 80, 85, 90, 95 e 100 por cento. Carregamento gerenciado ativado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de carga definido como %@ porque o macOS só aceita 80, 85, 90, 95 e 100 por cento. Carregamento gerenciado ativado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит заряда установлен на %@, так как macOS поддерживает только 80, 85, 90, 95 и 100 процентов. Управление зарядкой включено."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit nabíjania nastavený na %@, pretože macOS podporuje iba 80, 85, 90, 95 a 100 percent. Riadené nabíjanie zapnuté."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omejitev polnjenja nastavljena na %@, ker macOS podpira le 80, 85, 90, 95 in 100 odstotkov. Upravljano polnjenje omogočeno."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS yalnızca yüzde 80, 85, 90, 95 ve 100’ü desteklediği için şarj sınırı %@ olarak ayarlandı. Yönetilen şarj etkinleştirildi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đặt giới hạn sạc là %@ vì macOS chỉ hỗ trợ 80, 85, 90, 95 và 100 phần trăm. Đã bật quản lý sạc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由于 macOS 仅支持 80、85、90、95 和 100 百分比，充电上限已设为 %@。已启用充电管理。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由於 macOS 僅支援 80、85、90、95 和 100 百分比，充電上限已設為 %@。已啟用充電管理。"
+          }
+        }
+      }
+    },
     "Charge limit slider": {
       "localizations": {
         "de": {
@@ -9788,6 +10430,113 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 ${applicationName} 中充電至百分之百"
+          }
+        }
+      }
+    },
+    "Charge to limit, pause charging and calibration are not available on this macOS version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden bis zum Limit, Laden pausieren und Kalibrierung sind auf dieser macOS-Version nicht verfügbar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargar hasta el límite, pausar la carga y la calibración no están disponibles en esta versión de macOS."
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargar hasta el límite, pausar la carga y la calibración no están disponibles en esta versión de macOS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charger jusqu’à la limite, mettre la charge en pause et l’étalonnage ne sont pas disponibles sur cette version de macOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carica fino al limite, pausa della carica e calibrazione non sono disponibili su questa versione di macOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmacOSバージョンでは、上限まで充電、充電の一時停止、校正は利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 macOS 버전에서는 한도까지 충전, 충전 일시 중지, 보정을 사용할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden tot de limiet, laden pauzeren en kalibratie zijn op deze macOS-versie niet beschikbaar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregar até o limite, pausar o carregamento e a calibração não estão disponíveis nesta versão do macOS."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregar até o limite, pausar o carregamento e a calibração não estão disponíveis nesta versão do macOS."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зарядка до лимита, пауза зарядки и калибровка недоступны в этой версии macOS."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nabíjanie po limit, pozastavenie nabíjania a kalibrácia nie sú v tejto verzii macOS dostupné."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polnjenje do omejitve, premor polnjenja in umerjanje v tej različici macOS niso na voljo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sınıra kadar şarj, şarjı duraklatma ve kalibrasyon bu macOS sürümünde kullanılamıyor."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sạc đến giới hạn, tạm dừng sạc và hiệu chỉnh không khả dụng trên phiên bản macOS này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 macOS 版本不提供“充电至上限”、暂停充电和校准功能。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 macOS 版本不提供「充電至上限」、暫停充電和校準功能。"
           }
         }
       }
@@ -14794,6 +15543,113 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não sair"
+          }
+        }
+      }
+    },
+    "Don't ask again for stasis:// commands": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei stasis://-Befehlen nicht mehr fragen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No volver a preguntar por comandos stasis://"
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No volver a preguntar por comandos stasis://"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne plus demander pour les commandes stasis://"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non chiedere più per i comandi stasis://"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stasis:// コマンドについて今後は確認しない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stasis:// 명령에 대해 다시 묻지 않기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet meer vragen bij stasis://-opdrachten"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não perguntar novamente para comandos stasis://"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não perguntar novamente para comandos stasis://"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше не спрашивать для команд stasis://"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Už sa nepýtať pri príkazoch stasis://"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne vprašaj več za ukaze stasis://"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stasis:// komutları için bir daha sorma"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không hỏi lại với các lệnh stasis://"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再询问 stasis:// 命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再詢問 stasis:// 指令"
           }
         }
       }
@@ -27269,6 +28125,113 @@
         }
       }
     },
+    "On this Mac Stasis drives Apple's own Charge Limit, so changes made in **System Settings → Battery** are overwritten while charge management is on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac steuert Stasis das Ladelimit von Apple selbst; Änderungen in **Systemeinstellungen → Batterie** werden überschrieben, solange die Ladeverwaltung aktiv ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este Mac, Stasis controla el propio límite de carga de Apple, así que los cambios hechos en **Ajustes del Sistema → Batería** se sobrescriben mientras la gestión de carga esté activada."
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este Mac, Stasis controla el propio límite de carga de Apple, así que los cambios hechos en **Ajustes del Sistema → Batería** se sobrescriben mientras la gestión de carga esté activada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac, Stasis pilote la limite de charge d’Apple elle-même : les modifications faites dans **Réglages Système → Batterie** sont écrasées tant que la gestion de la charge est activée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo Mac Stasis controlla il limite di carica di Apple stesso, quindi le modifiche in **Impostazioni di Sistema → Batteria** vengono sovrascritte finché la gestione della carica è attiva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacではStasisがAppleの充電上限そのものを制御するため、充電管理がオンの間は**システム設定 → バッテリー**での変更は上書きされます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서는 Stasis가 Apple의 충전 한도를 직접 제어하므로 충전 관리가 켜져 있는 동안 **시스템 설정 → 배터리**에서 변경한 내용은 덮어쓰기됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op deze Mac stuurt Stasis de eigen laadlimiet van Apple aan, dus wijzigingen in **Systeeminstellingen → Accu** worden overschreven zolang laadbeheer aan staat."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neste Mac, o Stasis controla o próprio limite de carga da Apple, então alterações feitas em **Ajustes do Sistema → Bateria** são sobrescritas enquanto o gerenciamento de carga estiver ativado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neste Mac, o Stasis controla o próprio limite de carga da Apple, então alterações feitas em **Ajustes do Sistema → Bateria** são sobrescritas enquanto o gerenciamento de carga estiver ativado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом Mac Stasis управляет собственным лимитом заряда Apple, поэтому изменения в **Системные настройки → Аккумулятор** перезаписываются, пока включено управление зарядкой."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tomto Macu Stasis ovláda vlastný limit nabíjania od Apple, takže zmeny v **Nastavenia systému → Batéria** sa prepíšu, kým je správa nabíjania zapnutá."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tem Macu Stasis upravlja Applovo lastno omejitev polnjenja, zato se spremembe v **Sistemske nastavitve → Baterija** prepišejo, dokler je upravljanje polnjenja vklopljeno."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac’te Stasis, Apple’ın kendi şarj sınırını yönetir; bu nedenle şarj yönetimi açıkken **Sistem Ayarları → Pil** içinde yapılan değişiklikler üzerine yazılır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên máy Mac này, Stasis điều khiển chính giới hạn sạc của Apple, nên các thay đổi trong **Cài đặt Hệ thống → Pin** sẽ bị ghi đè khi quản lý sạc đang bật."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 Mac 上，Stasis 直接控制 Apple 自带的充电上限，因此在充电管理开启期间，在**系统设置 → 电池**中所做的更改会被覆盖。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在這台 Mac 上，Stasis 直接控制 Apple 內建的充電上限，因此在充電管理開啟期間，於**系統設定 → 電池**所做的更改會被覆寫。"
+          }
+        }
+      }
+    },
     "Open ${applicationName} dashboard": {
       "extractionState": "manual",
       "localizations": {
@@ -33340,6 +34303,220 @@
         }
       }
     },
+    "Run": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausführen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecutar"
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecutar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exécuter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esegui"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitvoeren"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполнить"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spustiť"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaženi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalıştır"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行"
+          }
+        }
+      }
+    },
+    "Run Stasis command?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stasis-Befehl ausführen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ejecutar el comando de Stasis?"
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ejecutar el comando de Stasis?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exécuter la commande Stasis ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eseguire il comando di Stasis?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stasisのコマンドを実行しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stasis 명령을 실행할까요?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stasis-opdracht uitvoeren?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executar o comando do Stasis?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executar o comando do Stasis?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполнить команду Stasis?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spustiť príkaz Stasis?"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaženem ukaz Stasis?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stasis komutu çalıştırılsın mı?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy lệnh Stasis?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要运行 Stasis 命令吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要執行 Stasis 指令嗎？"
+          }
+        }
+      }
+    },
     "Run your Shortcut from your Menu Bar, Keyboard Shortcut, Dock, or Siri!": {
       "extractionState": "manual",
       "localizations": {
@@ -33983,6 +35160,113 @@
           "stringUnit": {
             "state": "translated",
             "value": "充電上限為%@的巡航模式"
+          }
+        }
+      }
+    },
+    "Sailing Mode with a Charge Limit of %@ is not supported on this macOS version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segelmodus mit einem Ladelimit von %@ wird auf dieser macOS-Version nicht unterstützt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modo Navegación con un límite de carga de %@ no es compatible con esta versión de macOS."
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modo Navegación con un límite de carga de %@ no es compatible con esta versión de macOS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode Navigation avec une limite de charge de %@ n’est pas pris en charge sur cette version de macOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La modalità Navigazione con un limite di carica di %@ non è supportata su questa versione di macOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmacOSバージョンでは、充電上限%@でのセーリングモードはサポートされていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 macOS 버전에서는 충전 한도 %@에서 세일링 모드가 지원되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeilmodus met een laadlimiet van %@ wordt op deze macOS-versie niet ondersteund."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modo Navegação com limite de carga de %@ não é compatível com esta versão do macOS."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modo Navegação com limite de carga de %@ não é compatível com esta versão do macOS."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Режим плавания с лимитом заряда %@ не поддерживается в этой версии macOS."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim plachtenia s limitom nabíjania %@ nie je v tejto verzii macOS podporovaný."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jadrno stanje z omejitvijo polnjenja %@ v tej različici macOS ni podprto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ şarj sınırıyla Yelken Modu bu macOS sürümünde desteklenmiyor."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ Chèo thuyền với giới hạn sạc %@ không được hỗ trợ trên phiên bản macOS này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 macOS 版本不支持在充电上限为 %@ 时使用航行模式。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 macOS 版本不支援在充電上限為 %@ 時使用航行模式。"
           }
         }
       }
@@ -47239,6 +48523,113 @@
           "stringUnit": {
             "state": "translated",
             "value": "未知"
+          }
+        }
+      }
+    },
+    "Unknown Stasis command.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannter Stasis-Befehl."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comando de Stasis desconocido."
+          }
+        },
+        "es-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comando de Stasis desconocido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commande Stasis inconnue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comando di Stasis sconosciuto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明なStasisコマンドです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알 수 없는 Stasis 명령입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onbekende Stasis-opdracht."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comando do Stasis desconhecido."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comando do Stasis desconhecido."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неизвестная команда Stasis."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neznámy príkaz Stasis."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neznan ukaz Stasis."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilinmeyen Stasis komutu."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lệnh Stasis không xác định."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知的 Stasis 命令。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知的 Stasis 指令。"
           }
         }
       }

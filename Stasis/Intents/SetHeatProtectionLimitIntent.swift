@@ -18,22 +18,17 @@ struct SetHeatProtectionLimitIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         guard let appDelegate = AppDelegate.shared,
-              let (batteryService, chargeManager, _, _) = await appDelegate.ensureServicesReady()
+              let (_, chargeManager, _, _) = await appDelegate.ensureServicesReady()
         else {
             throw CustomIntentError.stasisNotReady
         }
 
-        if batteryService.deviceCapabilities.nativeMode {
-            throw CustomIntentError.unsupportedOnOS("Heat Protection")
-        }
-
-        let clampedTemp = min(max(temperatureC, 30), 50)
+        let clampedTemp = ChargeLimitPolicy.normalizedHeatProtectionLimit(temperatureC)
         Defaults[.heatProtectionLimit] = clampedTemp
         Defaults[.enableHeatProtectionMode] = true
-        Defaults[.manageCharging] = true
         chargeManager.forceSyncSettings()
 
-        let message = "Heat Protection threshold set to \(clampedTemp)°C."
-        return .result(value: message, dialog: "\(message)")
+        let message = String(localized: "Heat Protection threshold set to \(clampedTemp)°C.")
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

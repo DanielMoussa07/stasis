@@ -189,8 +189,8 @@ class NotchHUDManager {
         if chargingMode == .pluggedIn {
             if Defaults[.manageCharging] {
                 // If manage charging is on and we are plugged in but not charging
-                let level = viewModel.displayPercentage
-                if level >= Defaults[.chargeLimit] {
+                // The helper enforces the limit against the macOS level, not the hardware percentage shown in the UI.
+                if viewModel.controlPercentage >= viewModel.effectiveChargeLimit {
                     return String(localized: "Limit Reached")
                 } else if Defaults[.sailingMode] {
                     return String(localized: "Sailing Mode")

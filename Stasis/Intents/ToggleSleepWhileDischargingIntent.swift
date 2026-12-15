@@ -24,10 +24,11 @@ struct ToggleSleepWhileDischargingIntent: AppIntent {
 
         let targetState = enable ?? !Defaults[.disableSleepWhileDischarging]
         Defaults[.disableSleepWhileDischarging] = targetState
-        Defaults[.manageCharging] = true
         chargeManager.forceSyncSettings()
 
-        let message = targetState ? String(localized: "Sleep while discharging disabled.") : String(localized: "Sleep while discharging enabled.")
+        let message = ChargeManagementNotice.appended(
+            to: targetState ? String(localized: "Sleep while discharging disabled.") : String(localized: "Sleep while discharging enabled.")
+        )
         return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

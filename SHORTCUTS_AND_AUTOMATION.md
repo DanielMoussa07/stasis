@@ -59,7 +59,9 @@ do shell script "open 'stasis://charge-limit?value=80'"
 
 Every Stasis command supports both full parameter assignment (`?enable=true`/`false`) and automatic toggling when omitted.
 
-> **Note on macOS 27+ Compatibility:** Manual charging controls marked with an asterisk (*) are gracefully disabled on macOS 27 due to OS-level restrictions where Apple has locked down SMC keys, preventing forced discharging below the system's 80% charge limit.
+> **Note on macOS 27+ Compatibility:** Controls marked with an asterisk (*) are limited on macOS 27: the charge limit and Sailing Mode thresholds snap to the fixed 80/85/90/95/100% steps, and battery calibration is unavailable.
+>
+> **Confirmation prompt:** because any web page or app can open a `stasis://` URL, every command that changes charging behavior asks for confirmation the first time. Tick "Don't ask again for stasis:// commands" in that prompt if you automate on purpose. Read-only commands (dashboard, menu, status) never prompt.
 
 | Action | URL Scheme Command | Example Terminal Command |
 | :--- | :--- | :--- |

@@ -24,10 +24,11 @@ struct ToggleSailingModeIntent: AppIntent {
 
         let targetState = enable ?? !Defaults[.sailingMode]
         Defaults[.sailingMode] = targetState
-        Defaults[.manageCharging] = true
         chargeManager.forceSyncSettings()
 
-        let message = targetState ? "Sailing Mode enabled." : "Sailing Mode disabled."
-        return .result(value: message, dialog: "\(message)")
+        let message = ChargeManagementNotice.appended(
+            to: targetState ? String(localized: "Sailing Mode enabled.") : String(localized: "Sailing Mode disabled.")
+        )
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

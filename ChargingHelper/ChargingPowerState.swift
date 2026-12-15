@@ -28,39 +28,68 @@ enum ChargingPowerState {
 
     private static let logger = Logger(subsystem: "com.dinanathdash.stasis.charging-helper", category: "ChargingPowerState")
 
+    /// Set when this Mac exposes the native limit key but PowerUI could not be used and the SMC
+    /// inhibit path is absent too, so no charge limit can be enforced. Reported to the app.
+    private(set) static var controlUnavailableReason: String?
+
+    private static var nativeRetryTask: Task<Void, Never>?
+    private static let nativeRetryDelays: [Duration] = [.milliseconds(150), .milliseconds(300), .milliseconds(600), .seconds(1)]
+
+    private static var lastNativeSetupAttempt = ContinuousClock.now - .seconds(3600)
+    private static let nativeSetupRetryInterval: Duration = .seconds(60)
+
+    /// PowerUI can still be coming up when the helper launches at boot, so a failed setup is retried
+    /// from the state machine instead of staying failed until the helper restarts.
+    static func retryNativeSetupIfNeeded() {
+        guard nativeSession == nil, controlUnavailableReason != nil || nativeSetupFailed else { return }
+        guard ContinuousClock.now - lastNativeSetupAttempt >= nativeSetupRetryInterval else { return }
+        setUpNativeSession()
+    }
+
+    private static var nativeSetupFailed = false
+
+    private static func setUpNativeSession() {
+        guard let battery, battery.capabilities.nativeChargeLimitControl else { return }
+        lastNativeSetupAttempt = ContinuousClock.now
+        do {
+            let backend = try PowerUIChargeBackend()
+            let session = NativeChargeSession(backend: backend)
+            nativeSession = session
+            nativeSetupFailed = false
+            controlUnavailableReason = nil
+            logger.info("PowerUI backend ready — using native charge control (macOS 27+)")
+            // Recover from a crash: this restores the journaled limit and enabled state and ends
+            // any Top Up lift the OS still holds, before management is applied.
+            do { try session.restore() } catch {
+                logger.error("PowerUI recovery failed: \(error.localizedDescription)")
+            }
+            if ChargingSettings.manageCharging {
+                let limit = effectiveChargeLimit
+                let (success, message) = applyNativeLimit(Int(limit))
+                if success {
+                    logger.info("PowerUI synced charge limit to \(limit)% on startup")
+                } else {
+                    logger.error("PowerUI startup sync failed: \(message ?? "unknown error")")
+                }
+            }
+        } catch {
+            nativeSetupFailed = true
+            if battery.capabilities.inhibitChargeControl {
+                logger.warning("PowerUI unavailable (\(error.localizedDescription)) — falling back to SMC inhibit path")
+            } else {
+                let reason = "Native charge control is unavailable (\(error.localizedDescription)) and this Mac has no other way to limit charging."
+                controlUnavailableReason = reason
+                logger.error("\(reason)")
+            }
+        }
+    }
+
     static func initialize(battery: SMCBattery, adapter: SMCAdapter) {
         self.battery = battery
         self.adapter = adapter
 
         // ── macOS 27: Try PowerUI backend first ──────────────────────────────────
-        if battery.capabilities.nativeChargeLimitControl {
-            do {
-                let backend = try PowerUIChargeBackend()
-                let session = NativeChargeSession(backend: backend)
-                nativeSession = session
-                logger.info("PowerUI backend ready — using native charge control (macOS 27+)")
-                // A restarted helper has no Top Up in flight; re-arm in case the OS still holds one.
-                do { try session.endTopUp(force: true) } catch {
-                    logger.error("PowerUI Top Up re-arm failed: \(error.localizedDescription)")
-                }
-                // Recover from crash: restore journaled limit before applying management
-                do { try session.restore() } catch {
-                    logger.error("PowerUI recovery failed: \(error.localizedDescription)")
-                }
-                // Sync to configured limit if management is active
-                if ChargingSettings.manageCharging {
-                    do {
-                        let limit = Int(ChargingSettings.chargeLimit)
-                        try session.apply(snapToPowerUI(limit, session: session))
-                        logger.info("PowerUI synced charge limit to \(limit)% on startup")
-                    } catch {
-                        logger.error("PowerUI startup sync failed: \(error.localizedDescription)")
-                }
-                }
-            } catch {
-                logger.warning("CHLT key present but PowerUI unavailable (\(error.localizedDescription)) — falling back to SMC inhibit path")
-            }
-        }
+        setUpNativeSession()
 
         // ── Legacy macOS 26: Read current SMC inhibit state ──────────────────────
         if !nativeMode {
@@ -84,6 +113,35 @@ enum ChargingPowerState {
     static func snapToPowerUI(_ limit: Int, session: NativeChargeSession) -> Int {
         session.nearestLimit(atOrBelow: limit) ?? session.supportedLimits.min() ?? 80
     }
+
+    /// The ceiling the firmware will actually hold at: the configured limit snapped to a supported
+    /// PowerUI step in native mode, the raw limit otherwise. Everything that compares the battery
+    /// level against "the limit" (LED, state machine) must use this, not the raw setting.
+    static var effectiveChargeLimit: UInt8 {
+        let configured = Int(ChargingSettings.chargeLimit)
+        guard let session = nativeSession else { return UInt8(clamping: configured) }
+        return UInt8(clamping: snapToPowerUI(configured, session: session))
+    }
+
+    /// Native writes can fail transiently right after the PowerUI client connects. Re-run the state
+    /// machine a few times instead of sleeping on the main actor.
+    private static func scheduleNativeRetry(attempt: Int) {
+        guard attempt < nativeRetryDelays.count else {
+            logger.error("PowerUI write still failing after \(attempt) retries; giving up until the next power event")
+            nativeRetryAttempt = 0
+            return
+        }
+        nativeRetryTask?.cancel()
+        let delay = nativeRetryDelays[attempt]
+        nativeRetryTask = Task { @MainActor in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            nativeRetryAttempt = attempt + 1
+            ChargingPowerEvents.settingsChanged()
+        }
+    }
+
+    private static var nativeRetryAttempt = 0
 
     static func isChargingDisabled() -> Bool {
         return chargingDisabled
@@ -129,9 +187,16 @@ enum ChargingPowerState {
         do {
             try session.apply(snapped)
             logger.info("PowerUI limit applied: \(limit)% → snapped \(snapped)%")
+            nativeRetryAttempt = 0
+            nativeRetryTask?.cancel()
+            nativeRetryTask = nil
             return (true, nil)
         } catch {
             logger.error("PowerUI apply failed: \(error.localizedDescription)")
+            // An unsupported limit will not start working by retrying.
+            if case NativeChargeError.unsupportedLimit = error {} else {
+                scheduleNativeRetry(attempt: nativeRetryAttempt)
+            }
             return (false, error.localizedDescription)
         }
     }
@@ -231,7 +296,7 @@ enum ChargingPowerState {
                 // would otherwise visibly march the ceiling through intermediate steps as the
                 // battery falls (e.g. 90% then 85%) instead of showing the real target directly.
                 if nativeMode {
-                    let _ = applyNativeLimit(Int(ChargingSettings.chargeLimit))
+                    let _ = applyNativeLimit(Int(effectiveChargeLimit))
                 }
 
                 return (true, nil)
@@ -245,7 +310,7 @@ enum ChargingPowerState {
         // the firmware itself then drains toward it (this IS the enforcement mechanism here,
         // not just a display sync, since there's no real CHIE to do the discharging).
         if nativeMode {
-            let limit = Int(ChargingSettings.chargeLimit)
+            let limit = Int(effectiveChargeLimit)
             let _ = applyNativeLimit(limit)
             powerDisabled = true
             logger.info("[macOS 27] Force discharge approximated — PowerUI limit set to \(limit)%")
@@ -280,7 +345,7 @@ enum ChargingPowerState {
                     // would set the ceiling below the current percent and immediately trigger
                     // another round of active discharge. Only drop to the exact limit once the
                     // battery has actually reached (or is below) it.
-                    let limit = Int(ChargingSettings.chargeLimit)
+                    let limit = Int(effectiveChargeLimit)
                     let (percent, _) = IOKitHelper.getPercentRemaining()
                     ChargingPowerState.applyNativePauseCeiling(atLeast: max(limit, Int(percent)))
                     logger.info("[macOS 27] Force discharge ended — PowerUI ceiling restored (limit \(limit)%, percent \(percent)%)")
@@ -295,7 +360,7 @@ enum ChargingPowerState {
         // ── macOS 27 (PowerUI) Fallback if CHIE is missing ──────────────────────
         // Restore PowerUI ceiling — same rule: never drop it below the current percent.
         if nativeMode {
-            let limit = Int(ChargingSettings.chargeLimit)
+            let limit = Int(effectiveChargeLimit)
             let (percent, _) = IOKitHelper.getPercentRemaining()
             let _ = applyNativePauseCeiling(atLeast: max(limit, Int(percent)))
             powerDisabled = false
@@ -316,10 +381,12 @@ enum ChargingPowerState {
         guard let ledState = MagSafeLEDState(rawValue: target) else { return false }
 
         do {
-            let currentState = try adapter.getMagSafeLEDState()
-            if currentState.rawValue != target {
+            // The system can leave ACLC on a value this app has no case for; that must not block the
+            // write. Target 0 is "Reset to System" and is written like any other state.
+            let currentRaw = (try? adapter.getMagSafeLEDState())?.rawValue
+            if currentRaw != target {
                 try adapter.setMagSafeLEDState(ledState)
-                logger.info("MagSafe LED changed from \(currentState.rawValue) to \(target)")
+                logger.info("MagSafe LED changed from \(currentRaw.map(String.init) ?? "unknown") to \(target)")
             }
             return true
         } catch {
@@ -338,7 +405,7 @@ enum ChargingPowerState {
             manageMagsafeLED(target: ChargingSettings.dischargingMagSafeLEDState)
         } else if heatProtectionActive {
             manageMagsafeLED(target: ChargingSettings.heatProtectionMagSafeLEDState)
-        } else if chargingDisabled || percent == 100 || (nativeMode && percent >= ChargingSettings.chargeLimit) {
+        } else if chargingDisabled || percent == 100 || (nativeMode && percent >= effectiveChargeLimit) {
             manageMagsafeLED(target: ChargingSettings.pausedMagSafeLEDState)
         } else {
             manageMagsafeLED(target: ChargingSettings.chargingMagSafeLEDState)

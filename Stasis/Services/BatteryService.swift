@@ -6,6 +6,8 @@ import smc_power
 enum XPCError: LocalizedError {
     case helperUnavailable
     case commandFailed(String)
+    /// The helper answered and refused: retrying the same request cannot succeed.
+    case rejected(String)
 
     var errorDescription: String? {
         switch self {
@@ -13,6 +15,8 @@ enum XPCError: LocalizedError {
             "XPC helper is unavailable"
         case let .commandFailed(message):
             "Command failed: \(message)"
+        case let .rejected(message):
+            message
         }
     }
 }
@@ -367,7 +371,7 @@ class BatteryService {
                     continuation.resume(returning: ())
                 } else {
                     continuation.resume(
-                        throwing: XPCError.commandFailed(errorMessage ?? "Unknown error")
+                        throwing: XPCError.rejected(errorMessage ?? "Unknown error")
                     )
                 }
             }

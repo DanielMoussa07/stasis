@@ -69,6 +69,18 @@ struct ShortcutsHelpView: View {
                 description: "Enable or disable force discharging the battery while plugged into AC power.",
                 urlString: "stasis://force-discharge?enable=true",
                 exampleCLI: "open \"stasis://force-discharge?enable=true\""
+            ),
+            ShortcutItem(
+                title: "Toggle Heat Protection",
+                description: "Enable or disable Heat Protection Mode.",
+                urlString: "stasis://heat-protection?enable=true",
+                exampleCLI: "open \"stasis://heat-protection?enable=true\""
+            ),
+            ShortcutItem(
+                title: "Set Heat Protection Threshold",
+                description: "Set the temperature threshold for Heat Protection Mode (30°C to 50°C).",
+                urlString: "stasis://heat-protection-limit?value=35",
+                exampleCLI: "open \"stasis://heat-protection-limit?value=35\""
             )
         ]
 
@@ -85,18 +97,6 @@ struct ShortcutsHelpView: View {
                     description: "Cancel an ongoing battery calibration cycle.",
                     urlString: "stasis://calibrate?action=cancel",
                     exampleCLI: "open \"stasis://calibrate?action=cancel\""
-                ),
-                ShortcutItem(
-                    title: "Toggle Heat Protection",
-                    description: "Enable or disable Heat Protection Mode.",
-                    urlString: "stasis://heat-protection?enable=true",
-                    exampleCLI: "open \"stasis://heat-protection?enable=true\""
-                ),
-                ShortcutItem(
-                    title: "Set Heat Protection Threshold",
-                    description: "Set the temperature threshold for Heat Protection Mode (30°C to 50°C).",
-                    urlString: "stasis://heat-protection-limit?value=35",
-                    exampleCLI: "open \"stasis://heat-protection-limit?value=35\""
                 )
             ])
         }

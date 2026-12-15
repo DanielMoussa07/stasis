@@ -1,5 +1,6 @@
 import Foundation
 import os.log
+import smc_power
 
 @MainActor
 enum ChargingSettings {
@@ -21,10 +22,17 @@ enum ChargingSettings {
         set { defaults.set(newValue, forKey: "disableSleepWhileDischarging") }
     }
 
+    /// A missing key is "unset"; a stored 0 is a real value, which matters for MagSafe LED states
+    /// (0 = reset to system). Out-of-range plist values are clamped rather than trapping.
+    private static func storedValue(forKey key: String, fallback: Int) -> Int {
+        (defaults.object(forKey: key) as? Int) ?? fallback
+    }
+
     static var chargeLimit: UInt8 {
         get {
-            let val = defaults.integer(forKey: "chargeLimit")
-            return val > 0 ? UInt8(val) : 80
+            let range = ChargeLimitPolicy.range
+            let stored = storedValue(forKey: "chargeLimit", fallback: 80)
+            return UInt8(clamping: min(max(stored, range.lowerBound), range.upperBound))
         }
         set { defaults.set(newValue, forKey: "chargeLimit") }
     }
@@ -36,8 +44,7 @@ enum ChargingSettings {
 
     static var sailingModeLimit: UInt8 {
         get {
-            let val = defaults.integer(forKey: "sailingModeLimit")
-            return val > 0 ? UInt8(val) : 5
+            UInt8(clamping: max(1, storedValue(forKey: "sailingModeLimit", fallback: 5)))
         }
         set { defaults.set(newValue, forKey: "sailingModeLimit") }
     }
@@ -54,8 +61,7 @@ enum ChargingSettings {
 
     static var heatProtectionLimit: Int {
         get {
-            let val = defaults.integer(forKey: "heatProtectionLimit")
-            return val > 0 ? val : 35
+            max(1, storedValue(forKey: "heatProtectionLimit", fallback: 35))
         }
         set { defaults.set(newValue, forKey: "heatProtectionLimit") }
     }
@@ -67,32 +73,28 @@ enum ChargingSettings {
 
     static var chargingMagSafeLEDState: UInt8 {
         get {
-            let val = defaults.integer(forKey: "chargingMagSafeLEDState")
-            return val > 0 ? UInt8(val) : 4 // 4 is Orange
+            UInt8(clamping: storedValue(forKey: "chargingMagSafeLEDState", fallback: 4)) // 4 is Orange
         }
         set { defaults.set(newValue, forKey: "chargingMagSafeLEDState") }
     }
 
     static var pausedMagSafeLEDState: UInt8 {
         get {
-            let val = defaults.integer(forKey: "pausedMagSafeLEDState")
-            return val > 0 ? UInt8(val) : 3 // 3 is Green
+            UInt8(clamping: storedValue(forKey: "pausedMagSafeLEDState", fallback: 3)) // 3 is Green
         }
         set { defaults.set(newValue, forKey: "pausedMagSafeLEDState") }
     }
 
     static var dischargingMagSafeLEDState: UInt8 {
         get {
-            let val = defaults.integer(forKey: "dischargingMagSafeLEDState")
-            return val > 0 ? UInt8(val) : 3 // 3 is Green
+            UInt8(clamping: storedValue(forKey: "dischargingMagSafeLEDState", fallback: 3)) // 3 is Green
         }
         set { defaults.set(newValue, forKey: "dischargingMagSafeLEDState") }
     }
 
     static var heatProtectionMagSafeLEDState: UInt8 {
         get {
-            let val = defaults.integer(forKey: "heatProtectionMagSafeLEDState")
-            return val > 0 ? UInt8(val) : 6 // 6 is blinkOrangeSlow
+            UInt8(clamping: storedValue(forKey: "heatProtectionMagSafeLEDState", fallback: 6)) // 6 is blinkOrangeSlow
         }
         set { defaults.set(newValue, forKey: "heatProtectionMagSafeLEDState") }
     }
@@ -123,13 +125,13 @@ enum ChargingSettings {
                 manageCharging = value as? Bool ?? manageCharging
             case "chargeLimit":
                 if let intVal = value as? Int {
-                    chargeLimit = UInt8(clamping: max(50, min(100, intVal)))
+                    chargeLimit = UInt8(clamping: min(max(intVal, ChargeLimitPolicy.range.lowerBound), ChargeLimitPolicy.range.upperBound))
                 }
             case "sailingMode":
                 sailingMode = value as? Bool ?? sailingMode
             case "sailingModeLimit":
                 if let intVal = value as? Int {
-                    sailingModeLimit = UInt8(clamping: max(1, min(100, intVal)))
+                    sailingModeLimit = UInt8(clamping: min(max(intVal, ChargeLimitPolicy.sailingDropRange.lowerBound), ChargeLimitPolicy.sailingDropRange.upperBound))
                 }
             case "automaticDischarge":
                 automaticDischarge = value as? Bool ?? automaticDischarge
@@ -137,7 +139,7 @@ enum ChargingSettings {
                 enableHeatProtectionMode = value as? Bool ?? enableHeatProtectionMode
             case "heatProtectionLimit":
                 if let intVal = value as? Int {
-                    heatProtectionLimit = max(20, min(60, intVal))
+                    heatProtectionLimit = ChargeLimitPolicy.normalizedHeatProtectionLimit(intVal)
                 }
             case "disableSleepUntilChargeLimit":
                 disableSleepUntilChargeLimit = value as? Bool ?? disableSleepUntilChargeLimit

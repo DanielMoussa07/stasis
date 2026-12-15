@@ -274,18 +274,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - First‑run / version‑upgrade preferences reset
 
     private func resetStasisPreferencesIfNeeded() -> AppLaunchState {
-        // Bundle identifier for the app (fallback to known identifier)
-        _ = Bundle.main.bundleIdentifier ?? "com.dinanathdash.stasis"
-        // Current app version
         let currentVersion =
             Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
                 ?? ""
-        // If this is the first launch, just record it
-        if Defaults[.firstRun] {
-            Defaults[.firstRun] = false
+        let storedVersion = Defaults[.storedAppVersion]
+        // No recorded version means a fresh install, or "Reset App" wiped the defaults.
+        if storedVersion.isEmpty {
             Defaults[.storedAppVersion] = currentVersion
             return .firstRun
-        } else if Defaults[.storedAppVersion] != currentVersion {
+        } else if storedVersion != currentVersion {
             // App was updated, just record the new version without wiping preferences
             Defaults[.storedAppVersion] = currentVersion
             return .updated

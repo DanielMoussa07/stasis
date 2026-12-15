@@ -24,10 +24,9 @@ struct ToggleMagSafeLEDControlIntent: AppIntent {
 
         let targetState = enable ?? !Defaults[.manageMagSafeLED]
         Defaults[.manageMagSafeLED] = targetState
-        Defaults[.manageCharging] = true
         chargeManager.forceSyncSettings()
 
-        let message = targetState ? "MagSafe LED Control enabled." : "MagSafe LED Control disabled."
-        return .result(value: message, dialog: "\(message)")
+        let message = targetState ? String(localized: "MagSafe LED Control enabled.") : String(localized: "MagSafe LED Control disabled.")
+        return .result(value: message, dialog: IntentDialog(stringLiteral: message))
     }
 }

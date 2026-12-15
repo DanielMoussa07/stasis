@@ -65,13 +65,9 @@ struct ChargingSettingsView: View {
     /// so the sailing threshold must land on one of those steps below `limit` — i.e. a multiple
     /// of 5, between 5 and `limit - 80`. Clamps (and snaps to 5s) whatever value is currently set.
     private func clampedSailingModeLimit(for limit: Int) -> Int {
-        guard capabilities.nativeMode else {
-            return min(max(sailingModeLimit, 1), 20)
-        }
-        let lower = 5
-        let upper = max(lower, limit - 80)
-        let snapped = (sailingModeLimit / 5) * 5
-        return min(max(snapped, lower), upper)
+        ChargeLimitPolicy.normalizedSailingDrop(
+            sailingModeLimit, chargeLimit: limit, nativeMode: capabilities.nativeMode
+        ) ?? 5
     }
 
     /// Re-persists `sailingModeLimit` if it's no longer valid for the current charge limit —
@@ -146,6 +142,8 @@ struct ChargingSettingsView: View {
             } footer: {
                 if !hasAnyControl {
                     Text("Charge management is not supported on this device.")
+                } else if manageCharging && capabilities.nativeMode {
+                    Text("On this Mac Stasis drives Apple's own Charge Limit, so changes made in **System Settings → Battery** are overwritten while charge management is on.")
                 } else if manageCharging {
                     Text(
                         "For reliable charge management, ensure that \"Optimize Battery Charging\" is disabled and Apple's native Charge Limit is exactly at **\(100.formattedPercentage)** in **System Settings → Battery**."

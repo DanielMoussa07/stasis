@@ -59,10 +59,7 @@ These limits come from the private Apple API, not from this app.
 
 This fork is **not signed with an Apple Developer ID or notarized**, so macOS Gatekeeper will block it until you clear the quarantine flag. The app and its helper are ad-hoc signed; the helper only accepts connections from the exact build it shipped with.
 
-1. Download `Stasis.dmg` from this repository's [Releases](https://github.com/DanielMoussa07/stasis/releases). The repository is private, so use the GitHub CLI if the browser asks you to sign in:
-   ```bash
-   gh release download --repo DanielMoussa07/stasis --pattern 'Stasis.dmg'
-   ```
+1. Download `Stasis.dmg` from this repository's [Releases](https://github.com/DanielMoussa07/stasis/releases).
 2. Open the DMG and drag **Stasis** into `/Applications`.
 3. Clear the quarantine flag:
    ```bash
@@ -87,9 +84,9 @@ Remove the helper from **Settings → General** (one more prompt), quit the app,
 ## Key Features & Automations
 
 ### 1. Apple Shortcuts & Siri Integration
-Stasis registers native App Intents and Siri Shortcuts (Note: Features marked with * are disabled on macOS 27 due to OS restrictions):
+Stasis registers native App Intents and Siri Shortcuts (Note: Sailing Mode limits snap to the fixed 5% steps on macOS 27, and battery calibration is not available there):
 - **`Get Battery Status`**: Retrieve real-time battery percentage, charging state, wattage, voltage, amperage, temperature, and health metrics.
-- **`Set Charge Limit`**: Programmatically change the hardware charge limit (50%–100%).
+- **`Set Charge Limit`**: Programmatically change the hardware charge limit (50%–100%). On macOS 27 the value snaps down to 80, 85, 90, 95 or 100 and the confirmation says which one was stored.
 - **`Toggle Top-Up to 100%`**: Enable or disable Charge Limit Override to temporarily charge to 100%.
 - **`Toggle Sailing Mode`** & **`Set Sailing Mode Limit`**: Enable/disable Sailing Mode and set float thresholds.
 - **`Toggle Force Discharge`**: Run your MacBook on battery power while plugged in.
