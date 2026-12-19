@@ -1,18 +1,32 @@
 # Stasis
 
-> ***A fork of [DinanathDash/Stasis](https://github.com/DinanathDash/Stasis), itself a fork of [srimanachanta/Stasis](https://github.com/srimanachanta/Stasis), with charge control that works on macOS 27.***
-
 **A smarter battery icon for your MacBook.** Monitor power metrics, manage charge limits, top up on demand, and extend your battery's lifespan from the menu bar.
 
-macOS 27 removed the SMC charge controls that Stasis and similar apps relied on. This fork drives the charge limit through Apple's own PowerUI charge-limit client instead, so "limit at 80%, top up when I need to" works again.
+<p align="center">
+  <a href="https://github.com/DanielMoussa07/stasis/releases/latest/download/Stasis.dmg"><img src="assets/images/download-button.svg" alt="Download for Mac" width="300"></a>
+</p>
 
-> **Apple Silicon only.** Requires **macOS 14.8 – 27.0**.
+<p align="center">Free. For Macs with an Apple chip (M1 or newer) on macOS 14.8 to 27.<br>Not sure? Open the Apple menu and choose <b>About This Mac</b>.</p>
+
+## Install
+
+1. **Download** Stasis with the button above, open the file, and drag **Stasis** into **Applications**.
+2. **Open Stasis** from Applications. macOS shows a warning because the app isn't registered with Apple. Close the warning without moving the app to the Trash.
+3. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Stasis.
+4. **Open Stasis again** and enter your Mac password when asked. Stasis needs it once per version to control charging.
+5. In Stasis, go to **Settings → Charging** and turn on **Manage charging**.
+
+Stuck? See [installation help](#installation-help).
 
 ![Stasis Menu Bar](assets/images/FullApp.jpg)
 
 ---
 
 ## What this fork adds
+
+> ***A fork of [DinanathDash/Stasis](https://github.com/DinanathDash/Stasis), itself a fork of [srimanachanta/Stasis](https://github.com/srimanachanta/Stasis), with charge control that works on macOS 27.***
+
+macOS 27 removed the SMC charge controls that Stasis and similar apps relied on. This fork drives the charge limit through Apple's own PowerUI charge-limit client instead, so "limit at 80%, top up when I need to" works again.
 
 - **Top Up on macOS 27** (Charge Limit Override): temporarily lifts the firmware limit with Apple's `temporarilyDisableMCL`, then puts the limit back on cancel, unplug, a 12 hour cap, or helper restart.
 - **Top Up on Next Plug-in:** while unplugged, ask for the limit to be bypassed the next time you plug in. It starts a couple of seconds after the adapter is detected.
@@ -55,17 +69,21 @@ These limits come from the private Apple API, not from this app.
 
 ---
 
-## Installation
+## Installation help
 
-This fork is **not signed with an Apple Developer ID or notarized**, so macOS Gatekeeper will block it until you clear the quarantine flag. The app and its helper are ad-hoc signed; the helper only accepts connections from the exact build it shipped with.
+### Why macOS shows a warning
 
-1. Download `Stasis.dmg` from this repository's [Releases](https://github.com/DanielMoussa07/stasis/releases).
-2. Open the DMG and drag **Stasis** into `/Applications`.
-3. Clear the quarantine flag:
-   ```bash
-   xattr -cr /Applications/Stasis.app
-   ```
-4. Launch Stasis. It asks for your fingerprint or password once to install its background helper (a root launch daemon). A fingerprint prompt only appears if Touch ID for `sudo` is on (System Settings can't show it for third-party apps); otherwise it asks for your password. To turn it on: `sudo sh -c 'echo "auth       sufficient     pam_tid.so" > /etc/pam.d/sudo_local'`. Nothing needs switching on in System Settings. The prompt appears again the first time you launch a new build, because the helper only talks to the exact app build it was installed for.
+This fork is **not signed with an Apple Developer ID or notarized**, so macOS blocks it the first time you open it. The **Open Anyway** button only appears after you have tried to open Stasis once. If you prefer Terminal, this does the same job:
+
+```bash
+xattr -cr /Applications/Stasis.app
+```
+
+### Why it asks for your password
+
+Stasis installs a small background helper (a root launch daemon) that controls charging. The prompt appears again the first time you open a new version, because the helper only talks to the exact app build it was installed for.
+
+You can use a fingerprint instead if Touch ID for `sudo` is on. To turn it on: `sudo sh -c 'echo "auth       sufficient     pam_tid.so" > /etc/pam.d/sudo_local'`.
 
 ### If the helper won't start
 
@@ -73,7 +91,7 @@ Open **Settings → General** and use the helper button to reinstall it, or clic
 
 ### Updates
 
-The in-app updater points at this repository and only offers builds signed for this fork. Until a signed update feed exists, install new versions from Releases.
+The in-app updater points at this repository and only offers builds signed for this fork. Until a signed update feed exists, download new versions with the button at the top of this page and drag them into Applications again.
 
 ### Uninstall
 
