@@ -4,7 +4,7 @@ All notable changes to Stasis are documented here.
 
 ---
 
-## Unreleased
+## 0.29.3 - 2026-12-19
 
 ### Fixes
 - **Charge limit is enforced as shown:** on macOS 27 the limit is snapped to the 80/85/90/95/100% step the firmware really holds, everywhere. The MagSafe LED, Notch HUD and time estimate use that value, and Shortcuts, `stasis://` links and the settings sync store the snapped value and say so.
