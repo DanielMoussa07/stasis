@@ -4,6 +4,14 @@ All notable changes to Stasis are documented here.
 
 ---
 
+## Unreleased
+
+### Fixes
+- **Sailing Mode finishes a recharge:** a recharge that starts below the resume point now continues to the charge limit instead of stopping as soon as it reaches the resume point ([#4](https://github.com/DanielMoussa07/stasis/issues/4)).
+- **Charge to Limit inside the sailing range on macOS 27:** the manual override now charges instead of staying paused.
+
+---
+
 ## 0.29.3 - 2026-12-19
 
 ### Fixes

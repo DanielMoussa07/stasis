@@ -20,6 +20,9 @@ enum ChargingPowerEvents {
     private static var powerToken: Int32 = 0
     private static var percentToken: Int32 = 0
     private static var isRunning = false
+    /// At or above the resume point, a battery on its way back up to the limit reads the same as one
+    /// sailing down from it, so a recharge that has started must be remembered until it finishes.
+    private static var isSailingRechargeActive = false
 
     /// Width of the bounce band above `limit` before the macOS 15.8 discharge-only fallback
     /// actively force-discharges. Wider = fewer AC adapter on/off cycles, wider swing around the limit.
@@ -130,6 +133,7 @@ enum ChargingPowerEvents {
 
     static func disableCharging() -> (Bool, String?) {
         chargingMode = .standard
+        isSailingRechargeActive = false
         return ChargingPowerState.disableCharging(force: true)
     }
 
@@ -141,11 +145,13 @@ enum ChargingPowerEvents {
             return (false, "Pause Charging is not available on macOS 27: the firmware cannot hold at an arbitrary level.")
         }
         chargingMode = .paused
+        isSailingRechargeActive = false
         return evaluateState(force: true)
     }
 
     static func forceDischarge() -> (Bool, String?) {
         chargingMode = .forceDischarge
+        isSailingRechargeActive = false
         return evaluateState(force: true)
     }
 
@@ -214,6 +220,7 @@ enum ChargingPowerEvents {
 
         // Charging Management Off
         if !ChargingSettings.manageCharging {
+            isSailingRechargeActive = false
             if ChargingPowerState.nativeMode {
                 ChargingPowerState.applyNativeLimit(100)
             }
@@ -225,6 +232,10 @@ enum ChargingPowerEvents {
         // Compared against the battery level below, so it must be the ceiling the firmware will really hold.
         let limit = ChargingPowerState.effectiveChargeLimit
         let isUnlimited = IOKitHelper.isDrawingUnlimitedPower()
+
+        if !isUnlimited || !ChargingSettings.sailingMode || percent >= limit {
+            isSailingRechargeActive = false
+        }
 
         if !isUnlimited {
             chargingMode = .standard
@@ -265,7 +276,7 @@ enum ChargingPowerEvents {
             }
         } else {
             _ = ChargingPowerState.enablePowerAdapter(force: force)
-            if sailingActive, percent >= sailingThreshold {
+            if sailingActive, shouldHoldForSailing(percent: percent, resumeBelow: Int(sailingThreshold)) {
                 if ChargingPowerState.isChargingDisabled() {
                     ChargingPowerState.syncMagSafeState(percent: percent)
                     return (true, nil)
@@ -274,6 +285,13 @@ enum ChargingPowerEvents {
             }
             return ChargingPowerState.enableCharging(force: force)
         }
+    }
+
+    private static func shouldHoldForSailing(percent: UInt8, resumeBelow threshold: Int) -> Bool {
+        if Int(percent) < threshold {
+            isSailingRechargeActive = true
+        }
+        return !isSailingRechargeActive
     }
 
     private static func applyPause(force: Bool) -> (Bool, String?) {
@@ -350,7 +368,8 @@ enum ChargingPowerEvents {
                 _ = ChargingPowerState.enablePowerAdapter(force: force)
             }
             return ChargingPowerState.disableCharging(force: force)
-        } else if let threshold = sailingThreshold, Int(percent) >= threshold {
+        } else if sailingActive, let threshold = sailingThreshold,
+                  shouldHoldForSailing(percent: percent, resumeBelow: threshold) {
             // Sailing zone
             // Raise the ceiling to (at least) current percent to pause charging without draining
             ChargingPowerState.applyNativePauseCeiling(atLeast: Int(percent))
